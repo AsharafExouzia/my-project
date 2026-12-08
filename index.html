@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- =========================================================
+     AURELLE — Anti-Tarnish Jewellery (single-file website)
+     EDIT GUIDE: search for "EDIT:" comments in this file.
+     ========================================================= -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- EDIT: SEO title & description -->
+<title>Aurelle — Anti-Tarnish Jewellery | Shine That Never Fades</title>
+<meta name="description" content="Aurelle crafts anti-tarnish rings, necklaces, earrings and bracelets in gold, silver and rose gold. Waterproof, sweat-proof, skin-safe everyday luxury." />
+<meta name="keywords" content="anti-tarnish jewellery, waterproof jewellery, gold rings, rose gold necklace, daily wear jewellery, gifting" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Aurelle — Shine That Never Fades" />
+<meta property="og:description" content="Anti-tarnish jewellery that survives water, sweat and perfume." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#0d0b09" />
+<!-- Favicon: an inline SVG gem (EDIT colours here if you like) -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M16 6h32l12 16-28 36L4 22z' fill='%23d8b77a'/%3E%3Cpath d='M4 22h56M24 6l-6 16 14 36 14-36-6-16' stroke='%230d0b09' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet" />
+
+<style>
+/* ============ EDIT: COLOURS & FONTS ============ */
+:root{
+  --bg:#0d0b09;            /* page background (deep black) */
+  --bg-2:#16130f;          /* card background */
+  --ivory:#f4ede1;         /* main text */
+  --muted:#a89c8a;         /* secondary text */
+  --gold:#d8b77a;          /* champagne gold accent */
+  --rose:#e3a99a;          /* rose gold accent */
+  --line:rgba(216,183,122,.18);
+  --glass:rgba(255,255,255,.04);
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --sans:'Poppins',system-ui,sans-serif;
+  --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ivory);font-family:var(--sans);font-weight:300;line-height:1.7;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.1}
+.container{width:min(1180px,92%);margin:auto}
+section{padding:110px 0;position:relative}
+.eyebrow{font-size:.72rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gold)}
+.title{font-size:clamp(2.2rem,5vw,3.6rem);margin:.4rem 0 1rem}
+.lead{color:var(--muted);max-width:560px}
+.center{text-align:center}.center .lead{margin:auto}
+.gold-text{background:linear-gradient(100deg,var(--gold),var(--rose),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200%;animation:shimmer 6s linear infinite}
+@keyframes shimmer{to{background-position:200% 0}}
+
+/* Buttons with micro-interaction */
+.btn{display:inline-flex;align-items:center;gap:.6rem;padding:.9rem 1.8rem;border-radius:999px;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;transition:transform .3s,box-shadow .3s,background .3s;position:relative;overflow:hidden}
+.btn-gold{background:linear-gradient(120deg,var(--gold),var(--rose));color:var(--bg);font-weight:500}
+.btn-gold:hover{transform:translateY(-3px);box-shadow:0 14px 34px -10px rgba(216,183,122,.6)}
+.btn-ghost{border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:var(--radius)}
+
+/* ============ LOADER ============ */
+#loader{position:fixed;inset:0;background:var(--bg);z-index:999;display:grid;place-items:center;transition:opacity .8s,visibility .8s}
+#loader.hide{opacity:0;visibility:hidden}
+.gem-loader{width:56px;height:56px;animation:spin 2.4s ease-in-out infinite}
+@keyframes spin{50%{transform:rotateY(180deg) scale(1.1)}100%{transform:rotateY(360deg)}}
+#loader p{margin-top:1rem;font-family:var(--serif);letter-spacing:.4em;color:var(--gold);text-align:center}
+
+/* ============ CURSOR (desktop only) ============ */
+.cursor,.cursor-dot{position:fixed;top:0;left:0;pointer-events:none;z-index:1000;border-radius:50%;transform:translate(-50%,-50%);display:none}
+.cursor{width:36px;height:36px;border:1px solid var(--gold);transition:width .25s,height .25s,background .25s}
+.cursor-dot{width:5px;height:5px;background:var(--gold)}
+.cursor.hover{width:64px;height:64px;background:rgba(216,183,122,.1)}
+@media (hover:hover) and (pointer:fine){body.has-cursor,body.has-cursor a,body.has-cursor button{cursor:none}.cursor,.cursor-dot{display:block}}
+
+/* ============ NAVBAR ============ */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;padding:18px 0;transition:background .4s,padding .4s}
+nav.scrolled{background:rgba(13,11,9,.75);backdrop-filter:blur(14px);padding:12px 0;border-bottom:1px solid var(--line)}
+nav .container{display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:var(--serif);font-size:1.6rem;letter-spacing:.25em}
+.nav-links{display:flex;gap:1.8rem;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase}
+.nav-links a{position:relative;padding:4px 0}
+.nav-links a::after{content:"";position:absolute;left:0;bottom:0;width:0;height:1px;background:var(--gold);transition:width .3s}
+.nav-links a:hover::after{width:100%}
+.burger{display:none;width:28px;height:18px;position:relative}
+.burger span{position:absolute;left:0;right:0;height:1px;background:var(--ivory);transition:.3s}
+.burger span:nth-child(1){top:0}.burger span:nth-child(2){top:8px}.burger span:nth-child(3){top:16px}
+@media(max-width:900px){
+  .burger{display:block}
+  .nav-links{position:fixed;inset:0;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;font-size:1.1rem;gap:1.6rem;transform:translateY(-100%);transition:transform .5s}
+  .nav-links.open{transform:none}
+}
+
+/* ============ HERO + 3D CANVAS ============ */
+#bg3d{position:fixed;inset:0;z-index:0;pointer-events:none}
+main,footer{position:relative;z-index:1}
+.hero{min-height:100vh;display:flex;align-items:center;padding-top:120px}
+.hero h1{font-size:clamp(3rem,9vw,6.8rem);font-weight:400}
+.hero h1 em{font-style:italic}
+.hero .actions{display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem}
+.hero-content{max-width:600px}
+.scroll-hint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);font-size:.7rem;letter-spacing:.3em;color:var(--muted)}
+.finish-switch{display:flex;gap:.6rem;margin-top:2.2rem;align-items:center;font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);flex-wrap:wrap}
+.swatch{width:30px;height:30px;border-radius:50%;border:2px solid transparent;transition:transform .3s,border-color .3s;outline-offset:3px}
+.swatch:hover{transform:scale(1.15)}
+.swatch.active{border-color:var(--ivory)}
+.swatch[data-finish=gold]{background:linear-gradient(135deg,#f6dc9c,#b8893d)}
+.swatch[data-finish=silver]{background:linear-gradient(135deg,#f4f4f4,#8f9399)}
+.swatch[data-finish=rose]{background:linear-gradient(135deg,#f6c7b8,#b9715f)}
+
+/* 2D fallback when no WebGL or reduced motion */
+.fallback-gem{display:none;position:absolute;right:6%;top:50%;transform:translateY(-50%);width:min(38vw,420px);opacity:.9}
+body.no-webgl .fallback-gem{display:block}
+@media(max-width:900px){.fallback-gem{position:static;transform:none;width:60%;margin:2rem auto 0}}
+
+/* ============ GENERIC GRIDS ============ */
+.grid{display:grid;gap:1.6rem}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.feature{padding:2rem}
+.feature .ic{font-size:1.6rem;color:var(--gold);margin-bottom:.8rem}
+.feature h3{font-size:1.5rem;margin-bottom:.4rem}
+.feature p{color:var(--muted);font-size:.92rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-top:3rem}
+.stat{padding:1.6rem;text-align:center}
+.stat b{font-family:var(--serif);font-size:2.8rem;font-weight:500;color:var(--gold);display:block}
+.stat span{font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+
+/* ============ PRODUCT CARDS ============ */
+.filters{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin:2rem 0 3rem}
+.filter{padding:.55rem 1.3rem;border:1px solid var(--line);border-radius:999px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;transition:.3s}
+.filter.active,.filter:hover{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.6rem}
+.card{perspective:900px}
+.card-inner{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:transform .15s ease-out,box-shadow .4s;transform-style:preserve-3d}
+.card:hover .card-inner{box-shadow:0 30px 60px -25px rgba(216,183,122,.35)}
+.card-img{aspect-ratio:1;position:relative;overflow:hidden;cursor:pointer}
+.card-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.card:hover .card-img img{transform:scale(1.06)}
+.card-img .view{position:absolute;bottom:12px;left:50%;transform:translate(-50%,20px);opacity:0;transition:.4s;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;padding:.5rem 1rem;border-radius:999px;background:rgba(13,11,9,.7);white-space:nowrap}
+.card:hover .view{transform:translate(-50%,0);opacity:1}
+.card-body{padding:1.2rem 1.3rem 1.4rem;transform:translateZ(30px)}
+.card-body small{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:.65rem}
+.card-body h3{font-size:1.4rem;margin:.2rem 0}
+.price{font-size:1.05rem;color:var(--ivory)}
+.price s{color:var(--muted);font-size:.85rem;margin-left:.4rem}
+.wa-btn{margin-top:1rem;width:100%;justify-content:center;padding:.7rem;font-size:.72rem}
+
+/* ============ 3D VIEWER MODAL ============ */
+.modal{position:fixed;inset:0;z-index:200;background:rgba(5,4,3,.85);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:4%}
+.modal.open{display:flex;animation:fade .4s}
+@keyframes fade{from{opacity:0}}
+.modal-box{width:min(1000px,100%);display:grid;grid-template-columns:1.3fr 1fr;overflow:hidden;max-height:92vh}
+#viewer{min-height:420px;position:relative;background:radial-gradient(circle at 50% 40%,#2a231b,#0d0b09);touch-action:none;cursor:grab}
+#viewer canvas{display:block;width:100%!important;height:100%!important}
+#viewer .hint{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:.7rem;letter-spacing:.2em;color:var(--muted);pointer-events:none}
+.modal-info{padding:2.4rem;overflow:auto}
+.modal-info h3{font-size:2.2rem}
+.close{position:absolute;top:18px;right:22px;font-size:2rem;z-index:5;color:var(--ivory)}
+@media(max-width:800px){.modal-box{grid-template-columns:1fr}#viewer{min-height:320px}}
+
+/* ============ ABOUT ============ */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+@media(max-width:900px){.split{grid-template-columns:1fr;gap:2rem}}
+.split img{border-radius:var(--radius);aspect-ratio:4/5;object-fit:cover;width:100%}
+.about-points{display:grid;gap:1.2rem;margin-top:2rem}
+.about-points div{padding-left:1.2rem;border-left:1px solid var(--gold)}
+.about-points h4{font-family:var(--serif);font-size:1.3rem;font-weight:500}
+.about-points p{color:var(--muted);font-size:.9rem}
+
+/* ============ BEFORE / AFTER ============ */
+.ba{position:relative;aspect-ratio:16/10;border-radius:var(--radius);overflow:hidden;user-select:none;touch-action:pan-y;border:1px solid var(--line)}
+.ba .layer{position:absolute;inset:0;display:grid;place-items:center}
+.ba .before{background:radial-gradient(circle at 50% 45%,#5b5040,#2b2620)}
+.ba .after{background:radial-gradient(circle at 50% 45%,#4a3c25,#15110c);clip-path:inset(0 0 0 50%)}
+.ba svg{width:46%}
+.ba .lbl{position:absolute;top:16px;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;padding:.35rem .8rem;border-radius:999px;background:rgba(0,0,0,.5)}
+.ba .before .lbl{left:16px}.ba .after .lbl{right:16px}
+.ba .handle{position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--gold);transform:translateX(-50%)}
+.ba .handle::after{content:"⟷";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:var(--gold);color:var(--bg);display:grid;place-items:center;font-size:1.1rem}
+.ba input{position:absolute;inset:0;opacity:0;cursor:ew-resize;width:100%;height:100%}
+
+/* Tarnish demo */
+.demo{padding:2rem;margin-top:2rem}
+.demo-tabs{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.6rem}
+.demo-stage{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
+.demo-item{text-align:center;padding:1.4rem;border-radius:14px;background:rgba(0,0,0,.25);position:relative;overflow:hidden}
+.demo-item .ring{width:90px;height:90px;margin:auto;border-radius:50%;border:12px solid;transition:border-color 2.4s,box-shadow 2.4s}
+.demo-item.normal .ring{border-color:#e0c27f}
+.demo-item.ours .ring{border-color:#e9cf8f;box-shadow:0 0 30px rgba(233,207,143,.35)}
+.demo-item.normal.tarnished .ring{border-color:#5f5a3e;box-shadow:inset 0 0 18px #2e3a2a}
+.demo-item p{margin-top:.8rem;font-size:.85rem;color:var(--muted)}
+.meter{height:6px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:.8rem;overflow:hidden}
+.meter i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gold),var(--rose));transition:width 2.4s}
+.drops{position:absolute;inset:0;pointer-events:none}
+.drop{position:absolute;top:-20px;width:6px;height:10px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;animation:fall 1.2s linear forwards}
+@keyframes fall{to{transform:translateY(240px);opacity:0}}
+
+/* ============ INFO / CARE ============ */
+.care{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;margin-top:2.4rem}
+@media(max-width:700px){.care,.demo-stage{grid-template-columns:1fr}}
+.care ul{list-style:none;padding:2rem}
+.care li{padding:.5rem 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:.92rem}
+.care h3{font-size:1.6rem;margin-bottom:.6rem;color:var(--ivory)}
+.steps{counter-reset:s}
+.steps .feature h3::before{counter-increment:s;content:"0" counter(s) " ";color:var(--gold);font-size:1rem}
+
+/* ============ FAQ ============ */
+.faq{max-width:820px;margin:3rem auto 0}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-q{width:100%;text-align:left;padding:1.4rem 0;display:flex;justify-content:space-between;font-family:var(--serif);font-size:1.35rem}
+.faq-q span{transition:transform .3s;color:var(--gold)}
+.faq-item.open .faq-q span{transform:rotate(45deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease;color:var(--muted)}
+.faq-a p{padding-bottom:1.4rem}
+
+/* ============ REVIEWS ============ */
+.slider{overflow:hidden;margin-top:3rem}
+.track{display:flex;transition:transform .7s cubic-bezier(.7,0,.2,1)}
+.review{min-width:100%;padding:3rem 2rem;text-align:center}
+.review p{font-family:var(--serif);font-size:clamp(1.3rem,2.6vw,1.9rem);font-style:italic;max-width:760px;margin:auto}
+.review .stars{color:var(--gold);letter-spacing:.3em;margin-bottom:1rem}
+.review b{display:block;margin-top:1.2rem;font-weight:400;letter-spacing:.15em;font-size:.8rem;text-transform:uppercase;color:var(--gold)}
+.dots{display:flex;gap:.5rem;justify-content:center;margin-top:1rem}
+.dots button{width:8px;height:8px;border-radius:50%;background:var(--line);transition:.3s}
+.dots button.active{background:var(--gold);width:26px;border-radius:9px}
+
+/* ============ CONTACT ============ */
+.contact-list{display:grid;gap:1rem;margin-top:2rem}
+.contact-list a{display:flex;gap:1rem;align-items:center;padding:1rem 1.2rem;transition:.3s}
+.contact-list a:hover{border-color:var(--gold);transform:translateX(6px)}
+.contact-list .ic{color:var(--gold);font-size:1.2rem;width:24px;text-align:center}
+form{padding:2rem;display:grid;gap:1rem}
+input,textarea,select{width:100%;padding:.9rem 1rem;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;color:var(--ivory);font:inherit;font-size:.9rem}
+input:focus,textarea:focus{outline:none;border-color:var(--gold)}
+.form-btns{display:flex;gap:.8rem;flex-wrap:wrap}
+
+/* ============ FOOTER ============ */
+footer{border-top:1px solid var(--line);padding:60px 0 30px;background:var(--bg)}
+.foot{display:grid;grid-template-columns:2fr 1fr 1fr;gap:2rem}
+@media(max-width:700px){.foot{grid-template-columns:1fr}}
+.foot h4{font-family:var(--serif);font-size:1.2rem;font-weight:500;margin-bottom:.8rem;color:var(--gold)}
+.foot a{display:block;color:var(--muted);font-size:.88rem;padding:.2rem 0}
+.foot a:hover{color:var(--gold)}
+.socials{display:flex;gap:.8rem;margin-top:1rem}
+.socials a{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;padding:0}
+.copy{text-align:center;color:var(--muted);font-size:.78rem;margin-top:3rem}
+
+/* Floating WhatsApp */
+.wa-float{position:fixed;right:22px;bottom:22px;z-index:60;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 30px -8px rgba(37,211,102,.6);animation:pulse 2.5s infinite}
+.wa-float svg{width:30px;fill:#fff}
+@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(37,211,102,0)}}
+
+/* Reveal on scroll (page-transition feel) */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 1s,transform 1s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* Reduced motion: turn off non-essential animation */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOADER ============ -->
+<div id="loader" aria-hidden="true">
+  <div>
+    <svg class="gem-loader" viewBox="0 0 64 64"><path d="M16 6h32l12 16-28 36L4 22z" fill="#d8b77a"/><path d="M4 22h56M24 6l-6 16 14 36 14-36-6-16" stroke="#0d0b09" stroke-width="2" fill="none"/></svg>
+    <p>AURELLE</p>
+  </div>
+</div>
+
+<div class="cursor"></div><div class="cursor-dot"></div>
+<canvas id="bg3d" aria-hidden="true"></canvas>
+
+<!-- ============ NAVBAR ============ -->
+<nav id="nav">
+  <div class="container">
+    <a href="#home" class="logo" data-store-name>AURELLE</a>
+    <div class="nav-links" id="navLinks">
+      <a href="#home">Home</a><a href="#collection">Collection</a><a href="#about">About</a>
+      <a href="#anti-tarnish">Anti-Tarnish</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
+    </div>
+    <button class="burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<main>
+<!-- ============ HERO ============ -->
+<section class="hero" id="home">
+  <div class="container">
+    <div class="hero-content reveal">
+      <p class="eyebrow">Anti-Tarnish Fine Jewellery</p>
+      <!-- EDIT: Tagline -->
+      <h1>Shine that <em class="gold-text">never</em> fades.</h1>
+      <p class="lead" style="margin-top:1.2rem">Waterproof, sweat-proof and skin-safe pieces in gold, silver and rose gold — made to be worn every single day.</p>
+      <div class="actions">
+        <a href="#collection" class="btn btn-gold">Shop Collection</a>
+        <a href="#anti-tarnish" class="btn btn-ghost">How it works</a>
+      </div>
+      <!-- Material switcher (changes the 3D ring live) -->
+      <div class="finish-switch" role="group" aria-label="Choose finish">
+        Finish
+        <button class="swatch active" data-finish="gold" aria-label="Gold finish"></button>
+        <button class="swatch" data-finish="silver" aria-label="Silver finish"></button>
+        <button class="swatch" data-finish="rose" aria-label="Rose gold finish"></button>
+        <span id="finishName" style="color:var(--gold)">Gold</span>
+      </div>
+    </div>
+    <!-- 2D fallback image shown when WebGL is unavailable -->
+    <svg class="fallback-gem" viewBox="0 0 200 200" role="img" aria-label="Gold ring with a diamond">
+      <defs><linearGradient id="fg" x1="0" x2="1"><stop offset="0" stop-color="#f6dc9c"/><stop offset="1" stop-color="#b8893d"/></linearGradient></defs>
+      <circle cx="100" cy="120" r="58" fill="none" stroke="url(#fg)" stroke-width="14"/>
+      <path d="M80 50h40l12 14-32 30-32-30z" fill="#eef6ff" stroke="#9fb4c8"/>
+    </svg>
+  </div>
+  <div class="scroll-hint">SCROLL</div>
+</section>
+
+<!-- ============ INTRO + WHY US ============ -->
+<section id="why">
+  <div class="container">
+    <div class="center reveal">
+      <p class="eyebrow">Why Aurelle</p>
+      <h2 class="title">Luxury you can live in</h2>
+      <p class="lead">Every piece is 316L surgical stainless steel with a multi-layer PVD coating — the same tech used on premium watches.</p>
+    </div>
+    <div class="grid g3" style="margin-top:3rem">
+      <div class="feature glass reveal"><div class="ic">◈</div><h3>Never Tarnishes</h3><p>No green marks, no fading. Colour that stays for years.</p></div>
+      <div class="feature glass reveal"><div class="ic">◇</div><h3>Water & Sweat Proof</h3><p>Shower, swim and gym — keep it on.</p></div>
+      <div class="feature glass reveal"><div class="ic">❖</div><h3>Skin Safe</h3><p>Hypoallergenic, nickel-free and lead-free.</p></div>
+      <div class="feature glass reveal"><div class="ic">✦</div><h3>Gift Ready</h3><p>Every order arrives in a premium gift box.</p></div>
+    </div>
+    <!-- Animated counters: EDIT the data-count numbers -->
+    <div class="stats">
+      <div class="stat glass reveal"><b data-count="12000">0</b><span>Happy customers</span></div>
+      <div class="stat glass reveal"><b data-count="250">0</b><span>Designs</span></div>
+      <div class="stat glass reveal"><b data-count="4.9" data-dec="1">0</b><span>Average rating</span></div>
+      <div class="stat glass reveal"><b data-count="1">0</b><span>Year warranty</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COLLECTION ============ -->
+<section id="collection">
+  <div class="container">
+    <div class="center reveal">
+      <p class="eyebrow">The Collection</p>
+      <h2 class="title">Made for every day</h2>
+      <p class="lead">Tap any piece to view it in 360°.</p>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="products" id="products"></div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section id="about">
+  <div class="container split">
+    <!-- EDIT: replace this image URL with your own photo -->
+    <img class="reveal" src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=900&q=70" alt="Artisan polishing a gold ring in the Aurelle studio" loading="lazy" />
+    <div class="reveal">
+      <p class="eyebrow">Our Story</p>
+      <h2 class="title">Born from a broken promise</h2>
+      <p class="lead">We were tired of beautiful jewellery turning green in a month. So in 2021 we set out to make pieces that look like fine gold and last like steel.</p>
+      <div class="about-points">
+        <div><h4>Our Mission</h4><p>Affordable luxury that never asks you to take it off.</p></div>
+        <div><h4>Craftsmanship</h4><p>Hand-finished, mirror-polished and quality-checked piece by piece.</p></div>
+        <div><h4>What is anti-tarnish?</h4><p>Jewellery protected by a sealed coating so air, water and skin oils can't react with the metal — so it never darkens or discolours.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ANTI-TARNISH ============ -->
+<section id="anti-tarnish">
+  <div class="container">
+    <div class="center reveal">
+      <p class="eyebrow">The Science</p>
+      <h2 class="title">See the difference</h2>
+      <p class="lead">Drag the slider: regular plated jewellery after 30 days vs. Aurelle after 30 days.</p>
+    </div>
+    <div class="ba reveal" id="ba" style="margin-top:3rem">
+      <div class="layer before"><span class="lbl">Regular · 30 days</span>
+        <svg viewBox="0 0 200 200" aria-label="Tarnished ring"><circle cx="100" cy="110" r="60" fill="none" stroke="#6b6447" stroke-width="16"/><circle cx="70" cy="70" r="8" fill="#3f4a35"/><circle cx="140" cy="140" r="12" fill="#3f4a35" opacity=".7"/><path d="M82 30h36l10 12-28 26-28-26z" fill="#9a9a90"/></svg></div>
+      <div class="layer after" id="baAfter"><span class="lbl">Aurelle · 30 days</span>
+        <svg viewBox="0 0 200 200" aria-label="Shiny gold ring"><defs><linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#ffe7a8"/><stop offset=".5" stop-color="#d8b77a"/><stop offset="1" stop-color="#a87b33"/></linearGradient></defs><circle cx="100" cy="110" r="60" fill="none" stroke="url(#g2)" stroke-width="16"/><path d="M82 30h36l10 12-28 26-28-26z" fill="#f2fbff"/><circle cx="60" cy="80" r="3" fill="#fff"/></svg></div>
+      <div class="handle" id="baHandle"></div>
+      <input type="range" min="0" max="100" value="50" id="baRange" aria-label="Before and after comparison" />
+    </div>
+
+    <!-- Tarnish resistance demo -->
+    <div class="demo glass reveal">
+      <h3 style="font-size:1.8rem;margin-bottom:1rem">Tarnish test</h3>
+      <div class="demo-tabs">
+        <button class="filter" data-test="water">💧 Water</button>
+        <button class="filter" data-test="sweat">🏃 Sweat</button>
+        <button class="filter" data-test="perfume">🌸 Perfume</button>
+        <button class="filter" data-test="reset">Reset</button>
+      </div>
+      <div class="demo-stage">
+        <div class="demo-item normal" id="dNormal"><div class="drops"></div><div class="ring"></div><p>Regular plated</p><div class="meter"><i></i></div></div>
+        <div class="demo-item ours" id="dOurs"><div class="drops"></div><div class="ring"></div><p>Aurelle anti-tarnish</p><div class="meter"><i></i></div></div>
+      </div>
+    </div>
+
+    <div class="grid g3 steps" style="margin-top:3rem">
+      <div class="feature glass reveal"><h3>Steel Core</h3><p>316L stainless steel base that doesn't rust or react with skin.</p></div>
+      <div class="feature glass reveal"><h3>PVD Coating</h3><p>Gold, silver or rose gold is vapour-bonded at a molecular level.</p></div>
+      <div class="feature glass reveal"><h3>Protective Seal</h3><p>A clear top layer blocks water, sweat and chemicals.</p></div>
+    </div>
+
+    <div class="care">
+      <ul class="glass reveal"><h3>Do's ✓</h3>
+        <li>Wipe with a soft cloth after wearing</li><li>Store in the pouch provided</li><li>Rinse with mild soap and water</li><li>Wear it every day — it loves that</li></ul>
+      <ul class="glass reveal"><h3>Don'ts ✕</h3>
+        <li>Avoid harsh chemicals or bleach</li><li>Don't scrub with abrasive cleaners</li><li>Avoid ultrasonic cleaners</li><li>Don't store pieces touching each other</li></ul>
+    </div>
+    <div class="feature glass reveal" style="margin-top:1.6rem">
+      <h3>1-Year Colour Warranty</h3>
+      <p>If your piece fades or tarnishes within 12 months of normal wear, we'll replace it free. Just WhatsApp us your order number and a photo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REVIEWS ============ -->
+<section id="reviews">
+  <div class="container center">
+    <p class="eyebrow reveal">Love Notes</p>
+    <h2 class="title reveal">What our customers say</h2>
+    <div class="slider glass reveal"><div class="track" id="track"></div></div>
+    <div class="dots" id="dots"></div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq">
+  <div class="container">
+    <div class="center reveal"><p class="eyebrow">Questions</p><h2 class="title">FAQ</h2></div>
+    <div class="faq" id="faqList"></div>
+  </div>
+</section>
+
+<!-- ============ SHIPPING & RETURNS ============ -->
+<section id="shipping">
+  <div class="container">
+    <div class="center reveal"><p class="eyebrow">Policies</p><h2 class="title">Shipping & Returns</h2></div>
+    <div class="grid g3" style="margin-top:2.5rem">
+      <div class="feature glass reveal"><h3>Shipping</h3><p>Free shipping on orders above ₹999. Dispatched in 24–48 hours, delivered in 3–7 working days across India.</p></div>
+      <div class="feature glass reveal"><h3>Returns</h3><p>7-day easy returns for unused items in original packaging. Earrings can't be returned for hygiene reasons.</p></div>
+      <div class="feature glass reveal"><h3>Exchanges</h3><p>Wrong size? Exchange free within 7 days. Message us on WhatsApp to start.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section id="contact">
+  <div class="container split">
+    <div class="reveal">
+      <p class="eyebrow">Get in touch</p>
+      <h2 class="title">We'd love to hear from you</h2>
+      <div class="contact-list" id="contactList"></div>
+    </div>
+    <form class="glass reveal" id="contactForm">
+      <h3 style="font-size:1.8rem">Send a message</h3>
+      <input id="fName" required placeholder="Your name" aria-label="Your name" />
+      <input id="fPhone" placeholder="Phone (optional)" aria-label="Phone" />
+      <textarea id="fMsg" rows="4" required placeholder="Your message" aria-label="Message"></textarea>
+      <div class="form-btns">
+        <button type="submit" class="btn btn-gold" data-via="wa">Send on WhatsApp</button>
+        <button type="submit" class="btn btn-ghost" data-via="mail">Send by Email</button>
+      </div>
+    </form>
+  </div>
+</section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container">
+    <div class="foot">
+      <div><div class="logo">AURELLE</div><p style="color:var(--muted);margin-top:.6rem;font-size:.9rem">Anti-tarnish jewellery. Shine that never fades.</p><div class="socials" id="socials"></div></div>
+      <div><h4>Quick Links</h4><a href="#collection">Collection</a><a href="#about">About Us</a><a href="#anti-tarnish">Anti-Tarnish</a><a href="#faq">FAQ</a></div>
+      <div><h4>Help</h4><a href="#shipping">Shipping & Returns</a><a href="#contact">Contact</a><a href="#" id="privacyLink">Privacy Policy</a></div>
+    </div>
+    <p class="copy">© <span id="year"></span> Aurelle Jewellery. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- Floating WhatsApp -->
+<a class="wa-float" id="waFloat" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+  <svg viewBox="0 0 32 32"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7a10.7 10.7 0 0 1-5.5-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-1-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.9.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.7-.4z"/></svg>
+</a>
+
+<!-- 360° viewer modal -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal-box glass" style="position:relative">
+    <button class="close" id="mClose" aria-label="Close viewer">×</button>
+    <div id="viewer"><div class="hint">DRAG TO ROTATE · SCROLL / PINCH TO ZOOM</div></div>
+    <div class="modal-info">
+      <small class="eyebrow" id="mCat"></small>
+      <h3 id="mTitle"></h3>
+      <p class="price" id="mPrice"></p>
+      <p class="lead" id="mDesc" style="margin:1rem 0"></p>
+      <div class="finish-switch" style="margin-top:1rem" role="group" aria-label="Viewer finish">
+        <button class="swatch active" data-vfinish="gold" style="background:linear-gradient(135deg,#f6dc9c,#b8893d)" aria-label="Gold"></button>
+        <button class="swatch" data-vfinish="silver" style="background:linear-gradient(135deg,#f4f4f4,#8f9399)" aria-label="Silver"></button>
+        <button class="swatch" data-vfinish="rose" style="background:linear-gradient(135deg,#f6c7b8,#b9715f)" aria-label="Rose gold"></button>
+      </div>
+      <a class="btn btn-gold" id="mOrder" target="_blank" rel="noopener" style="margin-top:1.6rem">Order on WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<!-- Three.js (pinned version from cdnjs) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* =========================================================
+   EDIT: STORE SETTINGS — change your details here
+   ========================================================= */
+const STORE = {
+  name: "Aurelle",
+  phone: "+91 98765 43210",
+  whatsapp: "919876543210",           // country code + number, no "+" or spaces
+  email: "hello@aurelle.in",
+  instagram: "https://instagram.com/aurelle.jewels",
+  address: "12 MG Road, Bengaluru, India",  // set to "" if you have no shop
+  currency: "₹"
+};
+
+/* =========================================================
+   EDIT: PRODUCTS — add, remove or change items here.
+   category must be: Rings, Necklaces, Earrings or Bracelets
+   shape (3D viewer): ring | pendant | hoop | bangle
+   image: replace with your own photo URL
+   ========================================================= */
+const PRODUCTS = [
+  { name:"Solitaire Halo Ring",  category:"Rings",     price:1299, mrp:1999, shape:"ring",    finish:"gold",   image:"https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=600&q=70", desc:"A single brilliant stone on a slim polished band." },
+  { name:"Eternity Band",        category:"Rings",     price:999,  mrp:1499, shape:"ring",    finish:"rose",   image:"https://images.unsplash.com/photo-1603561591411-07134e71a2a9?w=600&q=70", desc:"Stackable band, perfect for everyday wear." },
+  { name:"Teardrop Pendant",     category:"Necklaces", price:1599, mrp:2399, shape:"pendant", finish:"gold",   image:"https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&q=70", desc:"A fine chain with a luminous teardrop gem." },
+  { name:"Minimal Bar Necklace", category:"Necklaces", price:1199, mrp:1799, shape:"pendant", finish:"silver", image:"https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=600&q=70", desc:"Clean, modern, and personalisable." },
+  { name:"Classic Hoops",        category:"Earrings",  price:899,  mrp:1299, shape:"hoop",    finish:"gold",   image:"https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=600&q=70", desc:"Lightweight hoops that go with everything." },
+  { name:"Pearl Drop Studs",     category:"Earrings",  price:799,  mrp:1199, shape:"hoop",    finish:"rose",   image:"https://images.unsplash.com/photo-1630019852942-f89202989a59?w=600&q=70", desc:"Soft pearls with a rose gold glow." },
+  { name:"Cuban Link Bracelet",  category:"Bracelets", price:1499, mrp:2199, shape:"bangle",  finish:"gold",   image:"https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600&q=70", desc:"Bold links, waterproof shine." },
+  { name:"Tennis Bracelet",      category:"Bracelets", price:1899, mrp:2799, shape:"bangle",  finish:"silver", image:"https://images.unsplash.com/photo-1573408301185-9146fe634ad0?w=600&q=70", desc:"A line of sparkling stones for special nights." },
+];
+
+/* EDIT: Reviews */
+const REVIEWS = [
+  { text:"I've showered, swum and gone to the gym in my ring for 8 months. Still looks brand new!", name:"Priya S." },
+  { text:"Bought the pendant as a gift — my sister hasn't taken it off since. Gorgeous packaging too.", name:"Ananya R." },
+  { text:"Finally jewellery that doesn't irritate my sensitive skin. Ordering on WhatsApp was so easy.", name:"Fathima K." },
+];
+
+/* EDIT: FAQ */
+const FAQS = [
+  ["What material is it made from?","316L surgical stainless steel with an 18K gold, silver or rose gold PVD coating."],
+  ["Is it safe for sensitive skin?","Yes. It's hypoallergenic, nickel-free and lead-free."],
+  ["Can I wear it in water or while sweating?","Absolutely — showers, swimming, the gym and humid weather are all fine."],
+  ["How long does shipping take?","Orders ship within 24–48 hours and arrive in 3–7 working days."],
+  ["What is your return policy?","7-day returns on unused items in original packaging (earrings excluded for hygiene)."],
+];
+
+/* =========================================================
+   Below this line is the website logic. You usually don't
+   need to edit anything here.
+   ========================================================= */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const waLink = msg => `https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(msg)}`;
+const money = n => STORE.currency + n.toLocaleString("en-IN");
+const FINISHES = { gold:{color:0xe8c27a,name:"Gold"}, silver:{color:0xe6e8ec,name:"Silver"}, rose:{color:0xe9a68f,name:"Rose Gold"} };
+
+/* ---------- Loader ---------- */
+addEventListener("load", () => setTimeout(() => $("#loader").classList.add("hide"), 600));
+
+/* ---------- Navbar ---------- */
+addEventListener("scroll", () => $("#nav").classList.toggle("scrolled", scrollY > 40), { passive:true });
+$("#burger").onclick = () => $("#navLinks").classList.toggle("open");
+$$("#navLinks a").forEach(a => a.onclick = () => $("#navLinks").classList.remove("open"));
+
+/* ---------- Contact details, socials, WhatsApp ---------- */
+$("#year").textContent = new Date().getFullYear();
+$("#waFloat").href = waLink(`Hi ${STORE.name}! I have a question.`);
+$("#contactList").innerHTML = `
+  <a class="glass" href="tel:${STORE.phone.replace(/\s/g,"")}"><span class="ic">☏</span>${STORE.phone}</a>
+  <a class="glass" href="${waLink("Hi!")}" target="_blank" rel="noopener"><span class="ic">✆</span>WhatsApp us</a>
+  <a class="glass" href="mailto:${STORE.email}"><span class="ic">✉</span>${STORE.email}</a>
+  <a class="glass" href="${STORE.instagram}" target="_blank" rel="noopener"><span class="ic">◎</span>Instagram</a>
+  ${STORE.address ? `<a class="glass" href="https://maps.google.com/?q=${encodeURIComponent(STORE.address)}" target="_blank" rel="noopener"><span class="ic">⌖</span>${STORE.address}</a>` : ""}`;
+$("#socials").innerHTML = `<a href="${STORE.instagram}" target="_blank" rel="noopener" aria-label="Instagram">◎</a><a href="${waLink("Hi!")}" target="_blank" rel="noopener" aria-label="WhatsApp">✆</a><a href="mailto:${STORE.email}" aria-label="Email">✉</a>`;
+$("#privacyLink").onclick = e => { e.preventDefault(); alert("Privacy Policy: We only use your details to process your order and reply to messages. We never sell or share your data."); };
+
+let via = "wa";
+$$("#contactForm [data-via]").forEach(b => b.onclick = () => via = b.dataset.via);
+$("#contactForm").onsubmit = e => {
+  e.preventDefault();
+  const msg = `Name: ${$("#fName").value}\nPhone: ${$("#fPhone").value}\n\n${$("#fMsg").value}`;
+  if (via === "wa") open(waLink(msg), "_blank");
+  else location.href = `mailto:${STORE.email}?subject=${encodeURIComponent("Enquiry from website")}&body=${encodeURIComponent(msg)}`;
+};
+
+/* ---------- Products + filter ---------- */
+const cats = ["All", "Rings", "Necklaces", "Earrings", "Bracelets"];
+$("#filters").innerHTML = cats.map((c,i) => `<button class="filter ${i?"":"active"}" data-cat="${c}">${c}</button>`).join("");
+function renderProducts(cat="All"){
+  $("#products").innerHTML = PRODUCTS.map((p,i) => ({p,i})).filter(({p}) => cat==="All" || p.category===cat).map(({p,i}) => `
+    <article class="card reveal in">
+      <div class="card-inner">
+        <div class="card-img" data-open="${i}" role="button" tabindex="0" aria-label="View ${p.name} in 360 degrees">
+          <img src="${p.image}" alt="${p.name} in ${FINISHES[p.finish].name} anti-tarnish finish" loading="lazy" />
+          <span class="view">View in 360°</span>
+        </div>
+        <div class="card-body">
+          <small>${p.category} · ${FINISHES[p.finish].name}</small>
+          <h3>${p.name}</h3>
+          <p class="price">${money(p.price)}${p.mrp?`<s>${money(p.mrp)}</s>`:""}</p>
+          <a class="btn btn-gold wa-btn" target="_blank" rel="noopener" href="${waLink(`Hi! I'd like to order: ${p.name} (${money(p.price)})`)}">Order on WhatsApp</a>
+        </div>
+      </div>
+    </article>`).join("");
+  bindCards();
+}
+$("#filters").onclick = e => {
+  const b = e.target.closest("[data-cat]"); if (!b) return;
+  $$("#filters .filter").forEach(x => x.classList.toggle("active", x===b));
+  renderProducts(b.dataset.cat);
+};
+function bindCards(){
+  $$(".card").forEach(card => {
+    const inner = card.querySelector(".card-inner");
+    if (!reduceMotion) {
+      card.onmousemove = e => {
+        const r = card.getBoundingClientRect(), x = (e.clientX-r.left)/r.width-.5, y = (e.clientY-r.top)/r.height-.5;
+        inner.style.transform = `rotateY(${x*14}deg) rotateX(${-y*14}deg)`;
+      };
+      card.onmouseleave = () => inner.style.transform = "";
+    }
+  });
+  $$("[data-open]").forEach(el => {
+    el.onclick = () => openViewer(+el.dataset.open);
+    el.onkeydown = e => { if (e.key==="Enter") openViewer(+el.dataset.open); };
+  });
+  bindCursorTargets();
+}
+renderProducts();
+
+/* ---------- FAQ accordion ---------- */
+$("#faqList").innerHTML = FAQS.map(([q,a]) => `<div class="faq-item reveal"><button class="faq-q" aria-expanded="false">${q}<span>+</span></button><div class="faq-a"><p>${a}</p></div></div>`).join("");
+$$(".faq-q").forEach(b => b.onclick = () => {
+  const item = b.parentElement, a = item.querySelector(".faq-a"), open = !item.classList.contains("open");
+  item.classList.toggle("open", open); b.setAttribute("aria-expanded", open);
+  a.style.maxHeight = open ? a.scrollHeight + "px" : 0;
+});
+
+/* ---------- Reviews slider ---------- */
+$("#track").innerHTML = REVIEWS.map(r => `<div class="review"><div class="stars">★★★★★</div><p>"${r.text}"</p><b>— ${r.name}</b></div>`).join("");
+$("#dots").innerHTML = REVIEWS.map((_,i) => `<button aria-label="Review ${i+1}" class="${i?"":"active"}"></button>`).join("");
+let slide = 0;
+const goSlide = i => { slide = (i+REVIEWS.length)%REVIEWS.length; $("#track").style.transform = `translateX(-${slide*100}%)`; $$("#dots button").forEach((d,j) => d.classList.toggle("active", j===slide)); };
+$$("#dots button").forEach((d,i) => d.onclick = () => goSlide(i));
+if (!reduceMotion) setInterval(() => goSlide(slide+1), 5500);
+
+/* ---------- Before / After slider ---------- */
+$("#baRange").oninput = e => { const v = e.target.value; $("#baAfter").style.clipPath = `inset(0 0 0 ${v}%)`; $("#baHandle").style.left = v + "%"; };
+
+/* ---------- Tarnish demo ---------- */
+const dropColor = { water:"#7ec8ff", sweat:"#f0e6b0", perfume:"#f5a8d0" };
+$$("[data-test]").forEach(b => b.onclick = () => {
+  const t = b.dataset.test, n = $("#dNormal"), o = $("#dOurs");
+  if (t === "reset") { n.classList.remove("tarnished"); n.querySelector(".meter i").style.width = "100%"; o.querySelector(".meter i").style.width = "100%"; return; }
+  [n,o].forEach(el => { const d = el.querySelector(".drops");
+    for (let i=0;i<14;i++){ const s=document.createElement("span"); s.className="drop"; s.style.left=Math.random()*100+"%"; s.style.background=dropColor[t]; s.style.animationDelay=Math.random()*.8+"s"; d.appendChild(s); setTimeout(()=>s.remove(),2200); } });
+  setTimeout(() => { n.classList.add("tarnished"); n.querySelector(".meter i").style.width = "22%"; o.querySelector(".meter i").style.width = "99%"; }, 500);
+});
+
+/* ---------- Reveal on scroll + counters ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add("in");
+  const c = e.target.querySelector("[data-count]");
+  if (c && !c.done) { c.done = true; const end = +c.dataset.count, dec = +(c.dataset.dec||0), t0 = performance.now();
+    const step = now => { const k = Math.min((now-t0)/1600,1), v = end*(1-Math.pow(1-k,3)); c.textContent = dec ? v.toFixed(dec) : Math.round(v).toLocaleString("en-IN") + (end>=1000?"+":""); if (k<1) requestAnimationFrame(step); };
+    reduceMotion ? c.textContent = end : requestAnimationFrame(step); }
+  io.unobserve(e.target);
+}), { threshold:.15 });
+$$(".reveal").forEach(el => io.observe(el));
+
+/* ---------- Custom cursor (desktop) ---------- */
+const cur = $(".cursor"), dot = $(".cursor-dot");
+let cx = 0, cy = 0, tx = 0, ty = 0;
+if (matchMedia("(hover:hover) and (pointer:fine)").matches && !reduceMotion) {
+  document.body.classList.add("has-cursor");
+  addEventListener("mousemove", e => { tx = e.clientX; ty = e.clientY; dot.style.transform = `translate(${tx}px,${ty}px) translate(-50%,-50%)`; });
+  (function loop(){ cx += (tx-cx)*.18; cy += (ty-cy)*.18; cur.style.transform = `translate(${cx}px,${cy}px) translate(-50%,-50%)`; requestAnimationFrame(loop); })();
+}
+function bindCursorTargets(){ $$("a,button,[data-open],input[type=range]").forEach(el => { el.onmouseenter = () => cur.classList.add("hover"); el.addEventListener("mouseleave", () => cur.classList.remove("hover")); }); }
+bindCursorTargets();
+
+/* =========================================================
+   3D — shared helpers
+   ========================================================= */
+function hasWebGL(){ try { const c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl")||c.getContext("experimental-webgl"))); } catch(e){ return false; } }
+const WEBGL = typeof THREE !== "undefined" && hasWebGL();
+if (!WEBGL) document.body.classList.add("no-webgl");
+
+// Soft "studio" environment map built from a gradient canvas (no external files needed)
+function makeEnv(renderer){
+  const c = document.createElement("canvas"); c.width = 512; c.height = 256; const g = c.getContext("2d");
+  const grd = g.createLinearGradient(0,0,0,256); grd.addColorStop(0,"#ffffff"); grd.addColorStop(.45,"#6b5a45"); grd.addColorStop(1,"#0a0806");
+  g.fillStyle = grd; g.fillRect(0,0,512,256);
+  g.fillStyle = "#fff"; g.fillRect(60,40,90,30); g.fillRect(330,60,120,20); // softbox highlights
+  const tex = new THREE.CanvasTexture(c); tex.mapping = THREE.EquirectangularReflectionMapping;
+  const pm = new THREE.PMREMGenerator(renderer); const env = pm.fromEquirectangular(tex).texture; tex.dispose(); pm.dispose();
+  return env;
+}
+const metal = finish => new THREE.MeshStandardMaterial({ color:FINISHES[finish].color, metalness:1, roughness:.18 });
+const gemMat = () => new THREE.MeshPhysicalMaterial({ color:0xffffff, metalness:0, roughness:0, transmission:.9, ior:2.4, thickness:1, envMapIntensity:3, clearcoat:1, flatShading:true });
+
+// Build a jewellery piece from simple geometry
+function buildPiece(shape, finish){
+  const g = new THREE.Group(), m = metal(finish);
+  if (shape === "ring") {
+    g.add(new THREE.Mesh(new THREE.TorusGeometry(1, .14, 48, 160), m));
+    const prongBase = new THREE.Mesh(new THREE.CylinderGeometry(.22,.12,.3,6), m); prongBase.position.y = 1.15; g.add(prongBase);
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(.36, 0), gemMat()); gem.scale.set(1,.8,1); gem.position.y = 1.5; g.add(gem);
+  } else if (shape === "pendant") {
+    const chain = new THREE.Mesh(new THREE.TorusGeometry(1.4,.025,8,120,Math.PI*1.2), m); chain.rotation.z = Math.PI*1.4; chain.position.y = .9; g.add(chain);
+    const bail = new THREE.Mesh(new THREE.TorusGeometry(.12,.04,12,32), m); bail.position.y = -.42; g.add(bail);
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(.45,0), gemMat()); gem.scale.set(.8,1.3,.6); gem.position.y = -1; g.add(gem);
+    const frame = new THREE.Mesh(new THREE.TorusGeometry(.5,.04,12,48), m); frame.scale.set(.8,1.3,1); frame.position.y = -1; g.add(frame);
+  } else if (shape === "hoop") {
+    [-0.7,0.7].forEach(x => { const h = new THREE.Mesh(new THREE.TorusGeometry(.6,.07,24,96), m); h.position.x = x; h.rotation.y = x*.5; g.add(h);
+      const p = new THREE.Mesh(new THREE.SphereGeometry(.12,24,24), gemMat()); p.position.set(x,-.6,0); g.add(p); });
+  } else { // bangle
+    const b = new THREE.Mesh(new THREE.TorusGeometry(1.1,.1,32,140), m); b.rotation.x = Math.PI/2.3; g.add(b);
+    for (let i=0;i<14;i++){ const a = i/14*Math.PI*2, s = new THREE.Mesh(new THREE.OctahedronGeometry(.09,0), gemMat());
+      s.position.set(Math.cos(a)*1.1, Math.sin(a)*1.1*Math.cos(Math.PI/2.3), Math.sin(a)*1.1*Math.sin(Math.PI/2.3)*-1); g.add(s); }
+  }
+  return g;
+}
+function setFinish(group, finish){ group.traverse(o => { if (o.isMesh && o.material.metalness === 1) o.material.color.setHex(FINISHES[finish].color); }); }
+function addLights(scene){
+  scene.add(new THREE.AmbientLight(0xffffff,.35));
+  const key = new THREE.DirectionalLight(0xfff1dc,2.2); key.position.set(4,6,5); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xf3c9b8,1.4); rim.position.set(-5,2,-4); scene.add(rim);
+}
+
+/* =========================================================
+   3D — HERO (fixed background, scroll-driven)
+   ========================================================= */
+let heroPiece = null;
+if (WEBGL) {
+  const canvas = $("#bg3d");
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const scene = new THREE.Scene(); scene.environment = makeEnv(renderer);
+  const camera = new THREE.PerspectiveCamera(40, 1, .1, 100); camera.position.set(0,0,7);
+  addLights(scene);
+
+  heroPiece = buildPiece("ring","gold"); scene.add(heroPiece);
+
+  // Sparkle particles
+  const N = innerWidth < 700 ? 120 : 260, pos = new Float32Array(N*3);
+  for (let i=0;i<N;i++){ pos[i*3]=(Math.random()-.5)*14; pos[i*3+1]=(Math.random()-.5)*10; pos[i*3+2]=(Math.random()-.5)*8; }
+  const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(pos,3));
+  const sparkles = new THREE.Points(pg, new THREE.PointsMaterial({ color:0xf3dba8, size:.04, transparent:true, opacity:.85, depthWrite:false, blending:THREE.AdditiveBlending }));
+  scene.add(sparkles);
+
+  // Mouse / tilt input
+  let mx = 0, my = 0;
+  addEventListener("mousemove", e => { mx = e.clientX/innerWidth-.5; my = e.clientY/innerHeight-.5; }, { passive:true });
+  addEventListener("deviceorientation", e => { if (e.gamma==null) return; mx = Math.max(-1,Math.min(1,e.gamma/30))*.5; my = Math.max(-1,Math.min(1,(e.beta-45)/30))*.5; }, { passive:true });
+
+  function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+  addEventListener("resize", resize); resize();
+
+  // Scroll-driven keyframes: x position, y position, scale, tilt
+  const clock = new THREE.Clock(); let spin = 0;
+  const cur = { x:0, y:0, s:1, rx:0 };
+  function target(){
+    const p = scrollY / Math.max(1, document.body.scrollHeight - innerHeight); // 0..1
+    const mobile = innerWidth < 900;
+    const frames = [ // [progress, x, y, scale, tiltX]
+      [0,   mobile?0:1.8,  mobile?-1.4:0, mobile?.85:1, .3],
+      [.15, mobile?0:-2.6, 0,   .8,  1.2],
+      [.4,  mobile?0:2.8,  .4,  .7, -.6],
+      [.7,  mobile?0:-2.8, -.3, .65, 1.5],
+      [1,   0,   0,  .5,  .2]];
+    let a = frames[0], b = frames[frames.length-1];
+    for (let i=0;i<frames.length-1;i++) if (p>=frames[i][0] && p<=frames[i+1][0]) { a=frames[i]; b=frames[i+1]; }
+    const k = (p-a[0])/Math.max(.0001,b[0]-a[0]), l = (i) => a[i]+(b[i]-a[i])*k;
+    return { x:l(1), y:l(2), s:l(3), rx:l(4), p };
+  }
+  function tick(){
+    const dt = Math.min(clock.getDelta(), .05), t = target(), damp = 1-Math.exp(-4*dt);
+    ["x","y","s","rx"].forEach(k => cur[k] += (t[k]-cur[k])*damp);
+    spin += dt * (reduceMotion ? 0 : .5);
+    heroPiece.position.set(cur.x, cur.y, 0); heroPiece.scale.setScalar(cur.s);
+    heroPiece.rotation.set(cur.rx + my*.5, spin + t.p*Math.PI*4 + mx*.8, Math.sin(spin*.6)*.1);
+    sparkles.rotation.y += dt*.03; sparkles.position.y = -t.p*3;
+    camera.position.x += (mx*.6-camera.position.x)*damp; camera.lookAt(0,0,0);
+    renderer.render(scene, camera);
+    if (!reduceMotion) requestAnimationFrame(tick);
+  }
+  tick();
+  if (reduceMotion) addEventListener("scroll", () => requestAnimationFrame(tick), { passive:true });
+}
+
+// Hero material switcher
+$$("[data-finish]").forEach(b => b.onclick = () => {
+  $$("[data-finish]").forEach(x => x.classList.toggle("active", x===b));
+  $("#finishName").textContent = FINISHES[b.dataset.finish].name;
+  if (heroPiece) setFinish(heroPiece, b.dataset.finish);
+});
+
+/* =========================================================
+   3D — 360° PRODUCT VIEWER (drag to rotate, wheel/pinch zoom)
+   ========================================================= */
+let V = null;
+function initViewer(){
+  const el = $("#viewer");
+  const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  el.prepend(renderer.domElement);
+  const scene = new THREE.Scene(); scene.environment = makeEnv(renderer); addLights(scene);
+  const camera = new THREE.PerspectiveCamera(40,1,.1,100);
+  V = { renderer, scene, camera, el, piece:null, rx:.3, ry:0, vx:0, vy:0, dist:6, open:false };
+  let drag = false, lx = 0, ly = 0, pinch = 0;
+  const pts = new Map();
+  el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); pts.set(e.pointerId,[e.clientX,e.clientY]); drag = true; lx=e.clientX; ly=e.clientY; el.style.cursor="grabbing"; });
+  el.addEventListener("pointermove", e => {
+    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if (pts.size === 2) { const [a,b] = [...pts.values()], d = Math.hypot(a[0]-b[0],a[1]-b[1]); if (pinch) V.dist = Math.min(10,Math.max(3,V.dist*(pinch/d))); pinch = d; return; }
+    if (!drag) return; V.vy = (e.clientX-lx)*.01; V.vx = (e.clientY-ly)*.01; V.ry += V.vy; V.rx += V.vx; lx=e.clientX; ly=e.clientY;
+  });
+  const up = e => { pts.delete(e.pointerId); if (pts.size<2) pinch = 0; if (!pts.size){ drag=false; el.style.cursor="grab"; } };
+  el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+  el.addEventListener("wheel", e => { e.preventDefault(); V.dist = Math.min(10,Math.max(3,V.dist + e.deltaY*.004)); }, { passive:false });
+  const clock = new THREE.Clock();
+  (function loop(){
+    requestAnimationFrame(loop); if (!V.open) return;
+    const dt = Math.min(clock.getDelta(),.05);
+    if (!drag) { V.ry += V.vy; V.vy *= Math.exp(-3*dt); V.vx *= Math.exp(-3*dt); if (!reduceMotion && Math.abs(V.vy)<.002) V.ry += dt*.4; }
+    V.rx = Math.max(-1.3,Math.min(1.3,V.rx));
+    if (V.piece) V.piece.rotation.set(V.rx, V.ry, 0);
+    const w = el.clientWidth, h = el.clientHeight;
+    if (renderer.domElement.width !== Math.floor(w*renderer.getPixelRatio())) { renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+    camera.position.set(0,0,V.dist); camera.lookAt(0,0,0); renderer.render(scene,camera);
+  })();
+}
+function openViewer(i){
+  const p = PRODUCTS[i];
+  $("#mCat").textContent = p.category; $("#mTitle").textContent = p.name;
+  $("#mPrice").innerHTML = money(p.price) + (p.mrp?` <s>${money(p.mrp)}</s>`:""); $("#mDesc").textContent = p.desc;
+  $("#mOrder").href = waLink(`Hi! I'd like to order: ${p.name} (${money(p.price)})`);
+  $$("[data-vfinish]").forEach(x => x.classList.toggle("active", x.dataset.vfinish===p.finish));
+  $("#modal").classList.add("open"); document.body.style.overflow = "hidden";
+  if (!WEBGL) { $("#viewer").innerHTML = `<img src="${p.image}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover">`; return; }
+  if (!V) initViewer();
+  if (V.piece) V.scene.remove(V.piece);
+  V.piece = buildPiece(p.shape, p.finish); V.scene.add(V.piece); V.dist = 6; V.rx = .3; V.ry = 0; V.open = true;
+}
+function closeViewer(){ $("#modal").classList.remove("open"); document.body.style.overflow = ""; if (V) V.open = false; }
+$("#mClose").onclick = closeViewer;
+$("#modal").onclick = e => { if (e.target.id === "modal") closeViewer(); };
+addEventListener("keydown", e => { if (e.key === "Escape") closeViewer(); });
+$$("[data-vfinish]").forEach(b => b.onclick = () => { $$("[data-vfinish]").forEach(x => x.classList.toggle("active", x===b)); if (V && V.piece) setFinish(V.piece, b.dataset.vfinish); });
+</script>
+</body>
+</html>
